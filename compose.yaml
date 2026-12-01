@@ -28,6 +28,12 @@ services:
     restart: always
     secrets:
       - db-password
+    env_file:
+      - path: spotify.env
+        required: false
+    volumes:
+      # so artists edited in the web view are saved to the host file
+      - ./backend/favourite_artists.json:/code/favourite_artists.json
     ports:
       - 8000:8000
     networks:
