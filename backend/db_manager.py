@@ -1,6 +1,7 @@
 import json
 import mysql.connector
 
+FAVOURITES_FILE = './favourite_artists.json'
 
 class DBManager:
     def __init__(self, database='berlingigs', host="db", user="root", password_file=None):
@@ -17,13 +18,13 @@ class DBManager:
     
     def populate_db(self):
         fav_artists = None
-        with open('./favourite_artists.json') as json_file:
+        with open(FAVOURITES_FILE) as json_file:
             fav_artists = json.load(json_file)["artists"]
 
         self.cursor.execute('DROP TABLE IF EXISTS artists')
         self.cursor.execute('CREATE TABLE artists (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(255))')
         for artist in fav_artists:
-            self.cursor.execute("INSERT INTO artists (name) VALUES ('{0}');".format(artist))
+            self.cursor.execute("INSERT INTO artists (name) VALUES (%s)", (artist,))
         self.connection.commit()
     
     def get_all_favourite_artists(self):
